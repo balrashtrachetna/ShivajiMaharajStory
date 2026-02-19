@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Welcome Story Page</title>
+
+<style>
+body {
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
+  background: #fffaf4;
+  text-align: center;
+  color: #6b4b34;
+  overflow-x: hidden;
+}
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+}
+
+
+/* ===== BANNER ===== */
+.banner-video {
+  position: relative;
+  height: 380px;
+  overflow: hidden;
+}
+.banner-video video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.banner-hint {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(255,243,217,0.95);
+  color: #6b4b34;
+  padding: 12px 22px;
+  border-radius: 30px;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+/* ===== STORY VIDEO ===== */
+
+#storyVideo {
+  width: 100%;
+  background: black;
+}
+
+
+#player-wrapper.fullscreen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  margin: 0;
+  background: black;
+  z-index: 9999;
+}
+
+#player-wrapper.fullscreen video {
+  width: 100vw;
+  height: 100vh;
+  object-fit: contain; /* or cover if you want */
+}
+
+
+/* ===== QUESTION OVERLAY ===== */
+#overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  display: none;
+  justify-content: center;
+  align-items: center;
+
+  /* 🔑 CRITICAL FIX */
+  overflow-y: auto;
+  padding: 16px;
+
+  z-index: 20000;
+}
+
+.opt-btn {
+  padding: 10px 18px;
+  margin: 8px;
+  font-size: 16px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+#wrong-msg {
+  color: red;
+  font-weight: bold;
+  display: none;
+}
+  #kidMessage {
+  position: fixed;
+  bottom: 18%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fff3d9;
+  color: #6b4b34;
+  padding: 12px 20px;
+  border-radius: 18px;
+  font-size: 18px;
+  font-weight: bold;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  z-index: 40000;
+}
+
+/* ===== SCORE BOARD ===== */
+#scoreBoard {
+  position: fixed;
+  inset: 0;
+  background: rgba(255,255,255,0.95);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 30000;
+}
+
+ .avatar {
+      width: 150px;
+      border-radius: 50%;
+      border: 6px solid #fff6ea;
+      box-shadow: 0 6px 20px rgba(107,61,35,0.12);
+    }
+
+video::-webkit-media-controls-fullscreen-button {
+  display: none;
+}
+
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  max-width: 1000px;
+  margin: 30px auto;
+  padding: 20px;
+}
+
+.avatar {
+  width: 220px;
+  height: auto;
+  border-radius: 18px;
+  box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+}
+
+.hero-text {
+  max-width: 600px;
+  text-align: left;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.selected {
+  background-color: #ffe8a3;
+  border: 3px solid #ffb703;
+  transform: scale(1.05);
+}
+
+#question-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+
+  background: rgba(255,255,255,0.95);
+  padding: 18px 16px;
+  border-radius: 14px;
+  border: 3px solid #ff8c00;
+  width: 90vw;        /* mobile-friendly */
+  max-width: 360px;  /* desktop-safe */
+  box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+}
+#question-box {
+  max-height: 80vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+
+#question-text {
+  font-size: 17px;
+  line-height: 1.4;
+  text-align: center;
+  word-wrap: break-word;
+}
+
+#question-text {
+  white-space: pre-line;
+}
+
+
+
+.opt-btn {
+  width: 100%;
+  max-width: 280px;
+  padding: 12px 16px;
+  font-size: 16px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+#continue-btn {
+  margin-top: 18px;
+  padding: 12px 26px;
+  font-size: 16px;
+  border-radius: 20px;
+  background-color: #ffd966;
+  border: none;
+  cursor: pointer;
+}
+
+#question-text {
+  position: sticky;
+  top: 0;
+  background: rgba(255,255,255,0.98);
+  padding-bottom: 10px;
+  z-index: 2;
+  font-weight: bold;
+}
+
+#options-area {
+  width: 100%;
+}
+
+#question-box::-webkit-scrollbar {
+  width: 10px;
+}
+
+#question-box::-webkit-scrollbar-track {
+  background: #fff1cc;
+  border-radius: 10px;
+}
+
+#question-box::-webkit-scrollbar-thumb {
+  background: #ffb703;
+  border-radius: 10px;
+}
+
+#scroll-hint {
+  font-size: 13px;
+  color: #b36b00;
+  margin-bottom: 6px;
+  animation: pulse 1.4s infinite;
+}
+
+@keyframes pulse {
+  0% { opacity: 0.4; }
+  50% { opacity: 1; }
+  100% { opacity: 0.4; }
+}
+
+
+
+@media (max-width: 768px) {
+  .hero {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .hero-text {
+    text-align: center;
+  }
+
+  .avatar {
+    width: 180px;
+  }
+
+}
+
+@media (max-width: 480px) {
+  #question-box {
+    width: 92vw;
+    padding: 16px 14px;
+  }
+
+  #question-text {
+    font-size: 16px;
+    line-height: 1.45;
+  }
+
+  .opt-btn {
+    font-size: 15px;
+    padding: 12px;
+  }
+}
+
+@media (max-width: 768px) and (orientation: landscape) {
+  #overlay {
+    align-items: flex-start;
+    padding-top: 12px;
+  }
+
+  #question-box {
+    max-height: 92vh;
+    margin-top: 8px;
+  }
+}
+
+/* HERO POPUP OVERLAY */
+#heroOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+
+  display: none;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+
+  z-index: 50000;
+  padding: 20px;
+}
+
+/* popup box */
+#heroOverlay .popup {
+  background: #fff3d9;
+  padding: 24px;
+  border-radius: 16px;
+  max-width: 420px;
+  text-align: center;
+  border: 3px solid #ff8c00;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+}
+
+/* input */
+#heroOverlay input {
+  padding: 10px;
+  font-size: 16px;
+  border-radius: 10px;
+  border: 2px solid #ff8c00;
+  width: 220px;
+  text-align: center;
+}
+
+/* button */
+#heroOverlay button {
+  padding: 12px 20px;
+  font-size: 16px;
+  border-radius: 10px;
+  background: #ff8c00;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+/* messages */
+.message.success {
+  color: green;
+  font-weight: bold;
+}
+
+.message.error {
+  color: red;
+  font-weight: bold;
+}
+
+
+
+
+</style>
+</head>
+
+<body>
+
+<!-- 🎬 BANNER -->
+<div class="banner-video">
+  <div class="banner-hint">👇 Scroll down to start the story 👇</div>
+  <video autoplay muted loop playsinline>
+    <source src="welcome_banner.mp4" type="video/mp4"/>
+  </video>
+</div>
+
+<h1>Hey Kid, Welcome to Your First Story!</h1>
+
+<div class="hero">
+  <img src="riya.png" class="avatar">
+   <div class="hero-text">
+      <p>We are so excited you are here! Let’s begin a gentle and magical story together.</p>
+     
+
+<p>Riya has an important school exam coming soon.  
+She is studying sincerely, but a small worry keeps popping up inside.</p>
+
+<p>Then something special happens…  
+A soft whisper helps Riya feel calm and confident.</p>
+
+<p>Curious to know the secret?  
+Click the video below and enjoy the story together.</p>
+
+    </div>
+</div>
+
+<div class="quiz-note">🎯 During the story the video will pause & ask fun questions!</div>
+
+<p>Click the video below and enjoy the story 🎉</p>
+
+<!-- 🎥 STORY VIDEO -->
+<div id="player-wrapper">
+  <video id="storyVideo" controls playsinline preload="auto" controlsList="nofullscreen nodownload noplaybackrate">
+    <source
+      src="https://res.cloudinary.com/dqyznfaep/video/upload/v1771463179/ShivajiMaharjStory_part1_tkqbys.mp4"
+      type="video/mp4"> 
+	  <!-- <source src="story.mp4" > -->
+  </video>
+</div>
+
+<!-- ❓ QUESTION OVERLAY -->
+<div id="overlay">
+ <div id="question-box">
+  <div id="question-text"></div>
+  <div id="scroll-hint">⬇ Scroll to see options</div>
+
+
+  <div id="options-area">
+    <button class="opt-btn" id="btnA"></button>
+    <button class="opt-btn" id="btnB"></button>
+    <button class="opt-btn" id="btnC"></button>
+	<button class="opt-btn" id="btnD"></button>
+  </div>
+
+  <button id="continue-btn">Continue</button>
+</div>
+
+</div>
+
+
+<!-- 🏆 SCORE BOARD -->
+<div id="scoreBoard" style="
+  position: fixed;
+  inset: 0;
+  background: rgba(255,255,255,0.95);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 20000;
+">
+  <div style="
+    background: #fff3d9;
+    padding: 30px;
+    border-radius: 20px;
+    border: 4px solid #ff8c00;
+    width: 340px;
+    text-align: center;
+  ">
+    <p>👨‍👩‍👧 <strong>For Parents</strong></p>
+	<p id="scoreText"></p>
+  <p>
+    We’ve created a gentle learning & reflection guide  
+    to help you continue this story together.
+  </p>
+
+   <button
+  onclick="generatePDFReport(questionReport, score, questions.length)"
+  style="
+    padding: 12px 18px;
+    border: none;
+    border-radius: 10px;
+    background: #ff8c00;
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+  "
+>
+  📄 Download Parent Guide (PDF)
+</button>
+
+
+    <button onclick="closeScoreBoard()" style="
+      padding:8px 14px;
+      border:none;
+      border-radius:10px;
+      background:#ccc;
+      font-size:14px;
+      cursor:pointer;
+      margin-top:14px;
+      width:100%;
+    ">
+      ❌ Close
+    </button>
+  </div>
+</div>
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="pdfReport.js"></script>
+<script>
+
+const storyVideo = document.getElementById("storyVideo");
+const wrapper = document.getElementById("player-wrapper");
+const overlay = document.getElementById("overlay");
+
+const btnA = document.getElementById("btnA");
+const btnB = document.getElementById("btnB");
+const btnC = document.getElementById("btnC");
+const btnD = document.getElementById("btnD");
+
+let currentPart = 0;
+let currentQuestionIndex = 0;
+let questionActive = false;
+let selectedOptions = [];
+let heroPopupShown = false;
+let maxWatchedTime = 0;
+
+const HERO_CODE = "HERO";
+
+/* =========================
+   VIDEO PARTS
+========================= */
+
+const videoParts = [
+  "https://res.cloudinary.com/dqyznfaep/video/upload/v1771463179/ShivajiMaharjStory_part1_tkqbys.mp4",
+  "https://res.cloudinary.com/dqyznfaep/video/upload/v1771463353/ShivajiMaharjStory_part2_stugyr.mp4"
+];
+
+
+/* =========================
+   QUESTIONS
+   (your existing array untouched)
+========================= */
+
+// keep your full questions array here
+const questions = [
+
+{
+  part: 0,
+  time: 80.4,
+  type: "emotion",
+  text: "How do you usually feel when it’s time for your competition result announcement?",
+  options: {
+    A: "😀 Confident and hopeful",
+    B: "Nervous and worried 😬",
+    C: "My heart beats fast! ❤️",
+    D: "Scared of losing 😟"
+  }
+},  
+
+{
+  part: 0,
+  type: "emotion",
+  time: 142.8,
+  text: "🤔 What do you think… how would Riya have felt after losing the competition?",
+  options: {
+    A: "She felt very angry 😠",
+    B: "She felt very sad 😔",
+    C: "She started doubting herself 🤷‍♀️",
+    D: "She decided to try again 💪"
+  }
+},
+
+{
+  part: 1,
+  type: "quiz",
+  correct: "B",
+  time: 1,
+  text: "Then Aurangzeb sent his most powerful and intelligent commander… 🤔 Do you know who that was?",
+  options: {
+    A: "Afzal Khan",
+    B: "Mirza Raja Jai Singh",
+    C: "Shaista Khan",
+    D: "Dilerkhan"
+  }
+},
+
+{
+  part: 1,
+  type: "quiz",
+  correct: "B",   // FIXED
+  time: 24,
+  text: "When the enemy surrounded the fort of Purandar. If you were the Fort Commander (Killedar), what would you have done first?",
+  options: {
+    A: "Open the massive fort gates immediately 🚪",
+    B: "Rain down stones and fire cannons from the bastions 💣",
+    C: "Sit quietly and wait for them to leave 😶",
+    D: "Send a secret signal to the neighboring fort for help 🕊️"
+  }
+},
+
+{
+  part: 1,
+  type: "quiz",
+  correct: "C",
+  time: 48,
+  text: "Who was the brave Maratha sardar fought in Purandar fight against Mughal till his last breath?",
+  options: {
+    A: "Tanaji Malusare",
+    B: "Baji Prabhu Deshpande",
+    C: "Murarbaji Deshpande",
+    D: "Netaji Palkar"
+  }
+},
+
+{
+  part: 1,
+  type: "quiz",
+  correct: "C",
+  time: 92.4,   // changed from 7
+  text: "When Maharaj decides to sign the treaty to save his people. What was the most valuable thing to Chhatrapati Shivaji Maharaj?",
+  options: {
+    A: "Huge treasures of gold and diamonds 💰",
+    B: "His own safety and life 👤",
+    C: "The lives of his Mavlas and his people ❤️",
+    D: "Building the tallest palace in the world 🏰"
+  }
+},
+
+{
+  part: 1,
+  type: "quiz",
+  correct: "B",
+  time: 145.8,   // changed from 7
+  text: 'After Maharaj gives away 23 forts to the Mughal army. Why didn\'t Maharaj give up?',
+  options: {
+    A: "Because he was tired of fighting.",
+    B: 'Because he knew this was just a "New Beginning" to win them back 🌱',
+    C: "Because he didn't like those forts anymore.",
+    D: "Because he wanted to move to a different country 🏖️"
+  }
+}
+
+];
+
+
+
+// Initialize asked flag safely
+questions.forEach(q => {
+  q.asked = false;
+});
+
+
+/* =========================
+   FULLSCREEN BEHAVIOR
+========================= */
+
+function enterFakeFullscreen() {
+  wrapper.classList.add("fullscreen");
+  document.body.style.overflow = "hidden";
+}
+
+function exitFakeFullscreen() {
+  wrapper.classList.remove("fullscreen");
+  document.body.style.overflow = "";
+}
+
+storyVideo.addEventListener("play", enterFakeFullscreen);
+
+
+/* =========================
+   QUESTION TRIGGER
+========================= */
+
+storyVideo.addEventListener("timeupdate", () => {
+
+  const currentTime = storyVideo.currentTime;
+
+  if (questionActive) return;
+
+  /* HERO POPUP FIRST */
+  if (currentPart === 1 && currentTime > 199.2 && !heroPopupShown) {
+    heroPopupShown = true;
+    showHeroPopup();
+    return; // prevent conflict
+  }
+
+  /* QUESTION LOOP */
+  for (let i = 0; i < questions.length; i++) {
+
+    const q = questions[i];
+
+    if (
+      q.part === currentPart &&
+      !q.asked &&
+      currentTime >= q.time
+    ) {
+      q.asked = true;
+      currentQuestionIndex = i;
+      showQuestion(q);
+      break;
+    }
+  }
+
+  /* WATCH TRACKING */
+  if (!storyVideo.seeking && !questionActive) {
+    maxWatchedTime = Math.max(maxWatchedTime, currentTime);
+  }
+
+});
+
+
+
+/* =========================
+   SHOW QUESTION
+========================= */
+
+function showQuestion(q) {
+
+  questionActive = true;
+  storyVideo.pause();
+
+  document.getElementById("question-text").innerText = q.text;
+
+  selectedOptions = [];
+
+  const buttons = { A: btnA, B: btnB, C: btnC, D: btnD };
+
+  Object.values(buttons).forEach(btn => {
+    btn.classList.remove("selected");
+    btn.style.display = "none";
+  });
+
+  Object.keys(q.options).forEach(key => {
+    const btn = buttons[key];
+    if (btn) {
+      btn.innerText = q.options[key];
+      btn.style.display = "block";
+    }
+  });
+
+  overlay.style.display = "flex";
+}
+
+
+/* =========================
+   OPTION SELECT
+========================= */
+
+function toggleOption(val, btn) {
+
+  const q = questions[currentQuestionIndex];
+
+  if (q.type === "quiz") {
+
+    selectedOptions = [val];
+
+    [btnA, btnB, btnC, btnD].forEach(b => {
+      b.classList.remove("selected");
+    });
+
+    btn.classList.add("selected");
+
+  } else {
+
+    if (selectedOptions.includes(val)) {
+      selectedOptions = selectedOptions.filter(v => v !== val);
+      btn.classList.remove("selected");
+    } else {
+      selectedOptions.push(val);
+      btn.classList.add("selected");
+    }
+  }
+}
+
+btnA.onclick = () => toggleOption("A", btnA);
+btnB.onclick = () => toggleOption("B", btnB);
+btnC.onclick = () => toggleOption("C", btnC);
+btnD.onclick = () => toggleOption("D", btnD);
+
+
+/* =========================
+   CONTINUE BUTTON
+========================= */
+
+document.getElementById("continue-btn").onclick = () => {
+
+  const q = questions[currentQuestionIndex];
+  if (!q) return;
+
+  // Emotion type
+  if (q.type === "emotion") {
+    closeQuestion();
+    return;
+  }
+
+  // Quiz type
+  if (selectedOptions.length === 0) {
+    showMessage("Please select an answer 😊");
+    return;
+  }
+
+  if (selectedOptions[0] === q.correct) {
+    showMessage("Correct! 🎉");
+    closeQuestion();
+  } else {
+    showMessage("That's not correct. Try again 💪");
+  }
+};
+
+function closeQuestion() {
+  overlay.style.display = "none";
+  questionActive = false;
+  storyVideo.play().catch(() => {});
+}
+
+
+/* =========================
+   VIDEO PART SWITCHING
+========================= */
+
+storyVideo.addEventListener("ended", () => {
+
+  if (currentPart < videoParts.length - 1) {
+
+    currentPart++;
+
+    questionActive = false;   // 🔑 reset lock
+    heroPopupShown = false;   // reset for next part if needed
+
+    storyVideo.src = videoParts[currentPart];
+
+    storyVideo.onloadeddata = () => {
+      storyVideo.play().catch(() => {});
+    };
+
+  } else {
+
+    exitFakeFullscreen();
+
+    document.getElementById("scoreText").innerText =
+      "Thank you for watching 🌸";
+
+    document.getElementById("scoreBoard").style.display = "flex";
+  }
+
+});
+
+
+
+/* =========================
+   HERO POPUP
+========================= */
+
+function showHeroPopup() {
+  questionActive = true;
+  storyVideo.pause();
+  document.getElementById("heroOverlay").style.display = "flex";
+}
+
+
+function checkCode() {
+
+  const input = document.getElementById("codeInput")
+    .value.trim().toUpperCase();
+
+  const messageBox = document.getElementById("messageBox");
+
+  if (input === HERO_CODE) {
+
+    messageBox.innerHTML = "🦸 Hurray! Mission Complete!";
+    messageBox.className = "message success";
+
+    setTimeout(() => {
+      document.getElementById("heroOverlay").style.display = "none";
+      questionActive = false;
+      storyVideo.play();
+    }, 1500);
+
+  } else {
+
+    messageBox.innerHTML =
+      "Hmm… that doesn’t unlock the story yet.<br>Try again with your grown-up 😊";
+
+    messageBox.className = "message error";
+  }
+}
+
+
+/* =========================
+   MESSAGE POPUP
+========================= */
+
+function showMessage(text) {
+
+  const msg = document.getElementById("kidMessage");
+
+  msg.innerText = text;
+  msg.style.opacity = "1";
+
+  clearTimeout(msg.hideTimer);
+
+  msg.hideTimer = setTimeout(() => {
+    msg.style.opacity = "0";
+  }, 2000);
+}
+
+</script>
+
+
+
+<div id="kidMessage"></div>
+
+<!-- HERO CODE OVERLAY -->
+<div id="heroOverlay">
+
+  <div class="popup">
+
+    <h2>🚩 Hey Little Mavlas! Are you ready? 🚩</h2>
+
+    <p>
+      🛡️ <strong>Swarajya Fort Design Challenge</strong><br>
+      Think like Maharaj! Protect the fort 🏰<br><br>
+
+      🔑 Ask your Subhedar (Grown-up) for the Hero Code
+    </p>
+
+    <input type="text" id="codeInput" placeholder="Enter Hero Code">
+
+    <br><br>
+
+    <button onclick="checkCode()">Unlock the Story</button>
+
+    <div id="messageBox"></div>
+
+  </div>
+
+</div>
+
+
+</body>
+</html>
